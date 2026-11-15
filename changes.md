@@ -1,8 +1,15 @@
-# ASR with Diarization (version 0.0.1)
-commit: feat(asr): add base ASRModel inference class (v0.0.1)
+# ASR with Diarization — changelog
 
-## 🏗️ Major Changes
-### 1. Build Base ASR Inference Pipeline
-- **Model Initialization:** Created the base `ASRModel` class to load and manage speech recognition models via the `transformers` library (utilizing `AutoModelForCTC` and `AutoProcessor`).
-- **Automated Preprocessing:** Implemented standard audio preprocessing using `torchaudio`, including automatic conversion of input files to mono and dynamic resampling to match the model's target sample rate.
-- **Inference Method:** Developed the `transcribe` method for optimized model execution (`torch.no_grad()`) and decoding output tensors into the final transcribed text.
+## Implement Asynchronous Task Processing with Celery
+### 2026-11-15 — feat(task-queue): add asynchronous task processing (v0.1.0)
+
+- **Task Queue:** Integrated Celery with RabbitMQ and Redis for asynchronous task queuing and parallel audio processing.  
+- **Task Management:** Added worker and manager components for audio processing, task submission, progress tracking, and result retrieval.
+
+
+## Build Base ASR Inference Pipeline
+### 2026-10-21 — feat(asr): add base ASRModel inference class (v0.0.1)
+
+- **Model Initialization:** Base `ASRModel` via `transformers` (`AutoModelForCTC`, `AutoProcessor`)
+- **Automated Preprocessing:** `torchaudio` mono + resample to model sample rate
+- **Inference:** `torch.no_grad()` + CTC greedy decode to text

@@ -3,7 +3,7 @@ logger= logging.getLogger(__name__)
 
 
 class ASRModel:
-    def __init__(self, model_path: str):
+    def __init__(self):
         self.device= torch.device("cuda") if torch.cuda.is_available() else "cpu"
         if torch.cuda.is_available():
             logger.info(f"CUDA is available: {torch.cuda.get_device_name(0)}", 
@@ -12,10 +12,19 @@ class ASRModel:
             logger.info("CUDA is not available. Using CPU.", 
                         extra= {"service": "asr_model"})
 
-        logger.info(f"Loading model from {model_path}...", 
+        self.model_path = Path(os.getenv("ASR_MODEL_DIR")).resolve()
+        if not self.model_path.is_dir():
+            raise FileNotFoundError(f"ASR model directory not found: {self.model_path}")
+
+
+        logger.info(f"Loading model from {self.model_path}...", 
                     extra= {"service": "asr_model"})
-        self.processor= AutoProcessor.from_pretrained(model_path)
-        self.model= AutoModelForCTC.from_pretrained(model_path)
+        self.processor= AutoProcessor.from_pretrained(str(self.model_path),
+                                                      local_files_only= True)
+
+        self.model= AutoModelForCTC.from_pretrained(str(self.model_path),
+                                                    local_files_only= True)
+
         self.model.to(self.device).eval()
         self.target_sr= self.processor.feature_extractor.sampling_rate
         logger.info(f"Model loaded successfully on {self.device}!", 

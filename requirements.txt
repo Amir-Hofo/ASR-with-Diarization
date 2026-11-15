@@ -1,0 +1,9 @@
+celery
+fastapi
+python-dotenv
+python-multipart
+redis
+torch
+torchaudio
+transformers
+uvicorn
