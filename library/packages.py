@@ -4,6 +4,7 @@ import sys
 import ast
 import json
 import time
+import uuid
 import string
 import shutil
 import logging
@@ -16,4 +17,6 @@ from transformers import AutoProcessor, AutoModelForCTC
 
 from celery import Celery
 from celery.result import AsyncResult
-# from fastapi import FastAPI, UploadFile, File
+
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import JSONResponse

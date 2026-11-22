@@ -12,14 +12,27 @@ class TaskManager:
         return task.id
 
 
-    def get_task_status(self, task_id: str):
-        result= AsyncResult(task_id, app= celery_app)
+    def get_task_status(self, task_id: str) -> dict:
+        result= AsyncResult(task_id, app=celery_app)
+        state= result.state
+        info= result.info
 
-        return {
+        status= {
             "task_id": task_id,
-            "state": result.state,
-            "info": result.info
+            "state": state,
+            "step": None,
+            "result": None,
+            "error": None,
         }
+
+        if state == "PROGRESS" and isinstance(info, dict):
+            status["step"] = info.get("step", "Processing...")
+        elif state == "SUCCESS":
+            status["result"] = info
+        elif state == "FAILURE":
+            status["error"] = str(info)
+
+        return status
 
 
     def get_task_result(self, task_id: str):
