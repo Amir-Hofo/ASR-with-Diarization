@@ -1,5 +1,15 @@
 # ASR with Diarization — changelog
 
+## Dockerize Service
+### 2026-11-28 — feat(docker): containerize ASR service (v0.3.0)
+
+- **Docker:** Containerized the application and its dependencies using Docker. Added Docker Compose to orchestrate the API, Worker, RabbitMQ, and Redis services.
+
+- **Documentation:** Updated the main README and introduced a `documents/` directory for more detailed technical documentation, including Wheelhouse information and deployment handoff instructions.
+
+- **Cleanup:** Removed the automation scripts previously used to set up and run the application, as Docker Compose now handles these tasks.
+
+
 ## Implement FastAPI REST API and Local Automation
 ### 2026-11-22 — feat(api): add FastAPI service and automation scripts (v0.2.0)
 

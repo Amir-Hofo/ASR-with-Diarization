@@ -57,8 +57,8 @@ def process_audio_task(self, audio_path: str):
         raise
 
 
-    # finally:
-    #     if os.path.exists(audio_path):
-    #         os.remove(audio_path)
-    #         logger.info(f"Temporary audio file removed: {audio_path}", 
-    #                     extra= {"service": "asr_worker"})
+    finally:
+        if os.path.exists(audio_path):
+            os.remove(audio_path)
+            logger.info(f"Temporary audio file removed: {audio_path}", 
+                        extra= {"service": "asr_worker"})

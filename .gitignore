@@ -5,10 +5,11 @@
 .python-version
 .git/
 wheelhouse/
+debian_packages/
 logs/*.log
 
 audio_test_data/
-*model.safetensors
+**/model.safetensors
 
 *.tar.gz
 tmp.py

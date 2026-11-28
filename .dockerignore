@@ -1,0 +1,22 @@
+**/__pycache__/
+.ipynb_checkpoints/
+.vscode/
+.pytest_cache
+.python-version
+.git/
+
+audio_test_data/
+**/model.safetensors
+
+*.tar.gz
+tmp.py
+
+# Secrets & runtime
+.env
+.env.local
+temp_audio/
+.venv/
+venv/
+
+# temp ignore for later commit
+not_to_stage/

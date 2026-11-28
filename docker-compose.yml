@@ -1,0 +1,77 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+        #    ports:
+      #      - "127.0.0.1:${RABBITMQ_HOST_PORT:-5672}:5672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:alpine
+    command: ["redis-server", "--appendonly", "yes"]
+      #    ports:
+      #      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    image: ${DOCKER_SERVICE_NAME}:${DOCKER_SERVICE_VERSION}
+    env_file:
+      - .env
+    environment:
+      CELERY_BROKER_URL: "amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672//"
+      CELERY_RESULT_BACKEND: "redis://redis:6379/${REDIS_DB:-0}"
+    ports:
+      - "${DOCKER_API_PORT:-2000}:2000"
+    volumes:
+      - uploads:/app/uploads
+      - logs:/app/logs
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "2000"]
+
+  worker:
+    image: ${DOCKER_SERVICE_NAME}:${DOCKER_SERVICE_VERSION}
+    env_file:
+      - .env
+    environment:
+      CELERY_BROKER_URL: "amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672//"
+      CELERY_RESULT_BACKEND: "redis://redis:6379/${REDIS_DB:-0}"
+    volumes:
+      - uploads:/app/uploads
+      - logs:/app/logs
+      - ./asr_model/model_files/model.safetensors:/app/asr_model/model_files/model.safetensors:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command:
+      - celery
+      - -A
+      - task_queue.worker.celery_app
+      - worker
+      - --loglevel=info
+      - --concurrency=${CELERY_WORKER_CONCURRENCY:-1}
+
+volumes:
+  uploads:
+  rabbitmq_data:
+  redis_data:
+  logs:

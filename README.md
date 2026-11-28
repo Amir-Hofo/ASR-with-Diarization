@@ -1,181 +1,264 @@
 # ASR with Diarization
 
-An asynchronous Persian automatic speech recognition (ASR) service built with FastAPI, Celery, RabbitMQ, Redis, PyTorch, and Transformers.
+An asynchronous Persian automatic speech recognition (ASR) service built
+with FastAPI, Celery, RabbitMQ, Redis, PyTorch, and Transformers.
 
-The project currently provides end-to-end audio transcription. Speaker diarization is named in the repository title, but no speaker-separation or speaker-labeling implementation is present yet.
+The project currently provides end-to-end audio transcription. Speaker
+diarization is named in the repository title, but no speaker-separation
+or speaker-labeling implementation is present yet.
 
 ## Features
 
-- Upload WAV, MP3, or M4A audio through a REST API
-- Process uploads asynchronously with Celery
-- Use RabbitMQ as the task broker and Redis as the result backend
-- Run a local Wav2Vec2-BERT CTC model without downloading model weights at runtime
-- Automatically resample audio to 16 kHz and convert stereo audio to mono
-- Report task progress and retrieve transcription results through API endpoints
-- Run locally with a shell script that starts Redis, RabbitMQ, Celery, and FastAPI
-- Optionally use CUDA when an NVIDIA GPU is available
+-   Upload WAV, MP3, or M4A audio through a REST API.
+-   Process audio asynchronously using Celery workers.
+-   Use RabbitMQ as the task broker and Redis as the result backend.
+-   Run a local fine-tuned Wav2Vec2-BERT CTC model without downloading
+    model weights at runtime.
+-   Automatically resample audio to 16 kHz and convert stereo audio to
+    mono.
+-   Track task progress and retrieve transcription results through API
+    endpoints.
+-   Run the application and its dependencies as separate Docker
+    containers.
+-   Optionally use CUDA when a compatible NVIDIA GPU environment is
+    available.
 
 ## Architecture
 
-```text
-Client
-  |
-  | POST /transcribe/
-  v
-FastAPI -> Save upload -> Celery task -> RabbitMQ
+``` text
+                         Client
+                            |
+                            | POST /transcribe/
+                            v
+                       FastAPI API
+                            |
+                            | Submit task
+                            v
+                         RabbitMQ
                             |
                             v
-                      Celery worker
+                      Celery Worker
                             |
                             v
-                 Local ASR model inference
+                   Local ASR Model Inference
                             |
                             v
-                     Redis result backend
+                     Redis Result Backend
                             ^
                             |
-Client <--- GET /result/{task_id}
+                            | GET /result/{task_id}
+                            |
+                          Client
 ```
 
-### Main components
+### Docker Services
 
-| Path | Purpose |
-| --- | --- |
-| `app.py` | FastAPI application, upload validation, and task-status endpoints |
-| `main.py` | Local batch runner for files in `audio_test_data/` |
-| `task_queue/manager.py` | Celery task submission and status/result retrieval |
-| `task_queue/worker.py` | Celery worker and lazy ASR model initialization |
-| `asr_model/asr_inference.py` | Audio preprocessing and CTC inference |
-| `asr_model/model_files/` | Local fine-tuned Wav2Vec2-BERT model files |
-| `scripts/run_local.sh` | Starts the required Docker services, worker, and API |
-| `logs/logging_config.py` | Console and file logging configuration |
+The application consists of four independent services managed by Docker
+Compose:
+
+  -----------------------------------------------------------------------
+  Service                             Purpose
+  ----------------------------------- -----------------------------------
+  `api`                               FastAPI application for upload
+                                      handling and task management
+
+  `worker`                            Celery worker responsible for audio
+                                      processing and ASR inference
+
+  `rabbitmq`                          Message broker for asynchronous
+                                      task distribution
+
+  `redis`                             Result backend for storing task
+                                      states and results
+  -----------------------------------------------------------------------
+
+The API and Worker run in separate containers using the same Docker
+image. This separation allows the API to continue accepting requests
+while long-running transcription tasks are processed by the Worker. A
+Worker failure does not necessarily make the API unavailable.
+
+### Main Components
+
+  -----------------------------------------------------------------------
+  Path                                Purpose
+  ----------------------------------- -----------------------------------
+  `app.py`                            FastAPI application, upload
+                                      validation, and task-status
+                                      endpoints
+
+  `main.py`                           Local batch runner for files in
+                                      `audio_test_data/`
+
+  `task_queue/manager.py`             Celery task submission and
+                                      status/result retrieval
+
+  `task_queue/worker.py`              Celery worker and lazy ASR model
+                                      initialization
+
+  `asr_model/asr_inference.py`        Audio preprocessing and CTC
+                                      inference
+
+  `asr_model/model_files/`            Local fine-tuned Wav2Vec2-BERT
+                                      model configuration and files
+
+  `docker-compose.yml`                Docker service orchestration and
+                                      runtime configuration
+
+  `Dockerfile`                        Application image definition
+
+  `documents/`                        Additional technical documentation
+                                      and deployment instructions
+
+  `logs/`                             Application logs
+  -----------------------------------------------------------------------
 
 ## Model
 
-The bundled model is based on Facebook Wav2Vec2-BERT 2.0 and uses `AutoModelForCTC` for Persian speech recognition.
+The bundled model is based on Facebook Wav2Vec2-BERT 2.0 and uses
+`AutoModelForCTC` for Persian speech recognition.
 
 The following files are required in `ASR_MODEL_DIR`:
 
-| File | Description |
-| --- | --- |
-| `model.safetensors` | Fine-tuned model weights |
-| `config.json` | Model architecture configuration |
-| `preprocessor_config.json` | Audio feature and 16 kHz sampling configuration |
-| `vocab.json` | Persian CTC vocabulary mapping |
+  -----------------------------------------------------------------------
+  File                                Description
+  ----------------------------------- -----------------------------------
+  `model.safetensors`                 Fine-tuned model weights
 
-The model directory is loaded with `local_files_only=True`, so the model weights must already exist on disk.
+  `config.json`                       Model architecture configuration
+
+  `preprocessor_config.json`          Audio feature and 16 kHz sampling
+                                      configuration
+
+  `vocab.json`                        Persian CTC vocabulary mapping
+  -----------------------------------------------------------------------
+
+The model is loaded with `local_files_only=True`, so all required model
+files must already exist on disk.
+
+The large `model.safetensors` file is excluded from the Docker image and
+mounted into the Worker container as a read-only volume at runtime.
 
 ## Requirements
 
-- Linux or another environment capable of running Bash and Docker
-- Python 3.10 or newer
-- Docker and Docker Compose-compatible Docker engine
-- RabbitMQ and Redis (provided by the local run script)
-- Approximately 2.3 GB of disk space for the model plus free space for audio uploads
-- Optional: NVIDIA GPU with a PyTorch-compatible CUDA installation
+-   Linux environment
+-   Docker Engine
+-   Docker Compose
+-   Approximately 2.3 GB of disk space for model weights
+-   Additional disk space for Docker images, dependencies, and uploaded
+    audio
+-   Optional: NVIDIA GPU and compatible NVIDIA Container Toolkit
+    configuration for GPU inference
 
-Python dependencies are listed in `requirements.txt`:
+Python dependencies are listed in `requirements.txt` and installed
+during the Docker image build.
 
-```text
-celery
-fastapi
-python-dotenv
-python-multipart
-redis
-torch
-torchaudio
-transformers
-uvicorn
-```
+The project also uses local Debian packages and Python wheels to support
+offline image builds. See the `documents/` directory for additional
+information about the Wheelhouse and deployment process.
 
-## Installation
+## Installation and Setup
 
-### 1. Clone and enter the repository
+### 1. Clone the repository
 
-```bash
+``` bash
 git clone https://github.com/Amir-Hofo/ASR-with-Diarization.git
 cd ASR-with-Diarization
 ```
 
-### 2. Create a virtual environment
+### 2. Prepare model weights
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+Make sure the required model files are available in:
+
+``` text
+asr_model/model_files/
 ```
 
-### 3. Install dependencies
+In particular, `model.safetensors` must exist at:
 
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+``` text
+asr_model/model_files/model.safetensors
 ```
 
-### 4. Configure environment variables
+This file is mounted into the Worker container when the application
+starts.
 
-Create a `.env` file in the repository root:
+### 3. Configure environment variables
 
-```dotenv
-ASR_MODEL_DIR=/absolute/path/to/ASR-with-Diarization/asr_model/model_files
-CELERY_BROKER_URL=amqp://guest:guest@localhost:5672//
-CELERY_RESULT_BACKEND=redis://localhost:6379/0
-UPLOAD_DIR=/absolute/path/to/ASR-with-Diarization/uploads
-MAX_UPLOAD_SIZE_MB=100
-API_HOST=0.0.0.0
-API_PORT=2000
-CELERY_WORKER_CONCURRENCY=1
+Create a `.env` file in the repository root and configure the required
+application and service settings.
+
+The configuration includes:
+
+-   API port
+-   RabbitMQ credentials and host port
+-   Redis host port and database
+-   Celery worker concurrency
+
+The default internal service addresses are configured through Docker
+Compose. The API and Worker communicate with RabbitMQ and Redis using
+their Compose service names.
+
+### 4. Build the Docker image
+
+Build the application image:
+
+``` bash
+docker build -t asr-amirhofo-service:0.3.0 .
 ```
 
-`ASR_MODEL_DIR` and the Celery URLs must be set. `UPLOAD_DIR` and `MAX_UPLOAD_SIZE_MB` have application defaults, while `API_HOST`, `API_PORT`, and `CELERY_WORKER_CONCURRENCY` are read by the local run script.
+The build uses the local `wheelhouse/` and `debian_packages/`
+directories to install dependencies without requiring internet access.
 
-The repository includes its model files under `asr_model/model_files/`, including the 2.3 GB `model.safetensors` file.
+### 5. Start the services
 
-## Run the Service
-
-Make the script executable and start all services:
-
-```bash
-chmod +x scripts/run_local.sh
-./scripts/run_local.sh
+``` bash
+docker compose up -d
 ```
 
-The script:
+Check the running containers:
 
-1. Removes any existing containers named `rabbitmq_local` or `redis_local`
-2. Starts RabbitMQ with the management interface
-3. Starts Redis
-4. Starts a Celery worker
-5. Starts the FastAPI server on `http://localhost:2000` by default
-6. Stops the containers and worker when it receives a termination signal
+``` bash
+docker compose ps
+```
 
-Open the API documentation at:
+View service logs:
 
-- Swagger UI: <http://localhost:2000/docs>
-- ReDoc: <http://localhost:2000/redoc>
+``` bash
+docker compose logs -f
+```
 
-RabbitMQ management is available at <http://localhost:15672> by default.
+Stop and remove the containers:
 
-Press `Ctrl+C` to stop the stack.
+``` bash
+docker compose down
+```
 
 ## API
 
-### Check service health
+The API is available on port `2000` by default.
 
-```bash
+### API Documentation
+
+-   Swagger UI: `http://localhost:2000/docs`
+-   ReDoc: `http://localhost:2000/redoc`
+
+### Check Service Health
+
+``` bash
 curl http://localhost:2000/health
 ```
 
 Response:
 
-```json
+``` json
 {
   "status": "ok"
 }
 ```
 
-### Submit audio
+### Submit Audio
 
-```bash
+``` bash
 curl -X POST \
   -F "file=@/path/to/audio.wav" \
   http://localhost:2000/transcribe/
@@ -183,7 +266,7 @@ curl -X POST \
 
 Response:
 
-```json
+``` json
 {
   "task_id": "<celery-task-id>",
   "filename": "audio.wav",
@@ -192,25 +275,27 @@ Response:
 }
 ```
 
-Supported extensions are `.wav`, `.mp3`, and `.m4a`. The default upload limit is 100 MB and can be changed with `MAX_UPLOAD_SIZE_MB`.
+Supported extensions are `.wav`, `.mp3`, and `.m4a`. The default upload
+limit is 100 MB and can be changed using `MAX_UPLOAD_SIZE_MB`.
 
-### Retrieve task status
+### Retrieve Task Status
 
-```bash
+``` bash
 curl http://localhost:2000/result/<celery-task-id>
 ```
 
 Possible states include:
 
-- `PENDING`: The task is waiting to be processed
-- `PROGRESS`: The model is loading or audio transcription is in progress
-- `SUCCESS`: Transcription completed; the response contains `result`
-- `FAILURE`: Processing failed; the response contains a generic error
-- `REVOKED`: The task was revoked
+-   `PENDING`: The task is waiting to be processed.
+-   `PROGRESS`: The model is loading or audio transcription is in
+    progress.
+-   `SUCCESS`: Transcription completed; the response contains `result`.
+-   `FAILURE`: Processing failed; the response contains a generic error.
+-   `REVOKED`: The task was revoked.
 
 Example success response:
 
-```json
+``` json
 {
   "task_id": "<celery-task-id>",
   "state": "SUCCESS",
@@ -222,42 +307,41 @@ Example success response:
 }
 ```
 
-## Batch Processing
-
-Place `.wav`, `.mp3`, or `.m4a` files in `audio_test_data/`, then run:
-
-```bash
-source .venv/bin/activate
-python main.py
-```
-
-The script submits every supported file to Celery and polls Redis until all tasks finish.
-
 ## Logs
 
-Logs are written to:
+Application logs are stored in:
 
-- Standard output
-- `logs/app.log`
+``` text
+logs/app.log
+```
 
-Both API and worker activity are logged, including task IDs and worker progress.
+Logs are also available through Docker Compose:
+
+``` bash
+docker compose logs -f api
+docker compose logs -f worker
+```
+
+Both API and Worker activity are logged, including task IDs and worker
+progress.
 
 ## Current Limitations
 
-- No actual speaker diarization or speaker-attribution model is implemented
-- The inference path returns plain CTC text with no timestamps or word-level output
-- Audio longer than the model's practical context may require additional chunking
-- Uploaded files are retained on disk because task cleanup code is currently commented out
-- The local script removes Docker containers with the fixed names `rabbitmq_local` and `redis_local`
-- The API exposes Redis/RabbitMQ only locally in the default configuration
+-   No actual speaker diarization or speaker-attribution model is
+    implemented.
+-   The inference path returns plain CTC text with no timestamps or
+    word-level output.
+-   Audio longer than the model's practical context may require
+    additional chunking.
+-   Uploaded files are retained on disk because periodic cleanup is not
+    currently implemented.
 
-## Development
+## Additional Documentation
 
-Run the API without the helper script if RabbitMQ and Redis are already available:
+The `documents/` directory contains supplementary technical
+documentation, including:
 
-```bash
-celery -A task_queue.worker.celery_app worker --loglevel=info --concurrency=1
-uvicorn app:app --reload --host 0.0.0.0 --port 2000
-```
+-   Wheelhouse structure and offline dependency installation.
+-   Docker image preparation and deployment handoff instructions.
 
-For a small set of local project changes and version history, see [changes.md](changes.md).
+For version history and project changes, see [changes.md](changes.md).
