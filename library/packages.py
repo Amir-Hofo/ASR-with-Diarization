@@ -8,6 +8,7 @@ import uuid
 import string
 import shutil
 import logging
+import requests
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -20,3 +21,8 @@ from celery.result import AsyncResult
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+from types import SimpleNamespace
+from unittest.mock import Mock
+import pytest

@@ -1,3 +1,5 @@
+# app.py
+
 from library.packages import *
 from logs.logging_config import setup_logging
 from task_queue.manager import TaskManager
@@ -20,6 +22,8 @@ load_dotenv(BASE_DIR / ".env")
 UPLOAD_DIR= Path(os.getenv("UPLOAD_DIR", str(BASE_DIR / "uploads"))).resolve()
 UPLOAD_DIR.mkdir(parents= True, exist_ok= True)
 
+DOCKER_SERVICE_TITLE= os.getenv("DOCKER_SERVICE_TITLE", "ASR API")
+DOCKER_SERVICE_VERSION= os.getenv("DOCKER_SERVICE_VERSION")
 ALLOWED_EXTENSIONS= {".wav", ".mp3", ".m4a"}
 MAX_UPLOAD_SIZE_MB= int(os.getenv("MAX_UPLOAD_SIZE_MB", "100"))
 MAX_UPLOAD_SIZE_BYTES= MAX_UPLOAD_SIZE_MB * 1024 * 1024
@@ -32,9 +36,9 @@ logger= logging.getLogger(__name__)
 # FastAPI App
 # -------------------------------------------------
 app= FastAPI(
-    title="ASR API",
-    description="Persian Automatic Speech Recognition with async task processing",
-    version="0.1.0",
+    title= DOCKER_SERVICE_TITLE,
+    description= "Persian Automatic Speech Recognition with async task processing",
+    version= DOCKER_SERVICE_VERSION,
 )
 
 manager= TaskManager()

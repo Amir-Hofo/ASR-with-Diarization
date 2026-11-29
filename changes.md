@@ -1,12 +1,17 @@
 # ASR with Diarization — changelog
 
+## Testing
+### 2026-11-29 — test(smoke): add ASR, task queue, and API smoke tests (v0.4.0)
+
+- **Smoke Tests:** Added automated smoke tests for ASR model loading and transcription, RabbitMQ and Redis connectivity, Celery task execution, and FastAPI endpoints.
+- **Documentation:** Added test documentation covering the testing structure, execution instructions, and configuration.
+
+
 ## Dockerize Service
 ### 2026-11-28 — feat(docker): containerize ASR service (v0.3.0)
 
 - **Docker:** Containerized the application and its dependencies using Docker. Added Docker Compose to orchestrate the API, Worker, RabbitMQ, and Redis services.
-
 - **Documentation:** Updated the main README and introduced a `documents/` directory for more detailed technical documentation, including Wheelhouse information and deployment handoff instructions.
-
 - **Cleanup:** Removed the automation scripts previously used to set up and run the application, as Docker Compose now handles these tasks.
 
 
