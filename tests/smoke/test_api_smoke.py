@@ -12,8 +12,8 @@ BASE_DIR= Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / ".env")
 
 AUDIO_PATH= BASE_DIR / "tests" / "data" / "salam.m4a"
-API_PORT= int(os.getenv("DOCKER_API_PORT", "2000"))
-DOCKER_SERVICE_TITLE= os.getenv("DOCKER_SERVICE_TITLE", "ASR API")
+API_PORT= int(os.getenv("DOCKER_API_PORT"))
+DOCKER_SERVICE_TITLE= os.getenv("DOCKER_SERVICE_TITLE")
 API_URL= f"http://localhost:{API_PORT}"
 TASK_TIMEOUT= int(os.getenv("TEST_TASK_TIMEOUT", "300"))
 

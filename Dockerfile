@@ -22,6 +22,7 @@ COPY asr_model/ ./asr_model/
 COPY library/ ./library/
 COPY logs/ ./logs/
 COPY task_queue/ ./task_queue/
+COPY tests/ ./tests/
 
 ENV ASR_MODEL_DIR=/app/asr_model/model_files \
     UPLOAD_DIR=/app/uploads

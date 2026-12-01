@@ -1,6 +1,11 @@
 # ASR with Diarization — changelog
 
 ## Testing
+### 2026-12-01 — fix(docker): complete smoke test image configuration(v0.4.1)
+
+- **Docker Configuration:** Fixed several minor oversights and missing details in the Docker and deployment configuration that affected the completeness and reliability of the smoke testing setup.
+- **Versioning:** Corrected the image version in .env, which had not been updated from 0.3.0 to 0.4.0 in the previous release.
+
 ### 2026-11-29 — test(smoke): add ASR, task queue, and API smoke tests (v0.4.0)
 
 - **Smoke Tests:** Added automated smoke tests for ASR model loading and transcription, RabbitMQ and Redis connectivity, Celery task execution, and FastAPI endpoints.

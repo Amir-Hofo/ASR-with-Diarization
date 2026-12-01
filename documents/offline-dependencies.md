@@ -17,6 +17,11 @@ pip download \
     --extra-index-url https://download.pytorch.org/whl/cu126
 ```
 
+just for single package:
+```bash
+pip download pytest==8.3.4 --dest ./wheelhouse
+```
+
 The additional package index is used to download PyTorch packages compatible with CUDA 12.6.
 
 ### 2. Debian Packages (`debian_packages/`)
@@ -29,7 +34,7 @@ mkdir -p debian_packages
 docker run --rm \
     -v "$(pwd)/debian_packages:/debian_packages" \
     python:3.10-slim-bookworm \
-    bash -c "apt-get update && apt-get install -y --download-only --no-install-recommends ffmpeg libgomp1 && cp /var/cache/apt/archives/*.deb /debian_packages/"
+    bash -c "apt-get update && apt-get install -y --download-only --no-install-recommends ffmpeg libgomp1 vim curl && cp /var/cache/apt/archives/*.deb /debian_packages/"
 ```
 
 This command downloads `ffmpeg`, `libgomp1`, and their required dependencies without installing them permanently. The downloaded `.deb` files are copied into the project's `debian_packages/` directory.

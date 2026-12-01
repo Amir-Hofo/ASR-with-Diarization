@@ -23,6 +23,4 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
-from types import SimpleNamespace
-from unittest.mock import Mock
 import pytest
