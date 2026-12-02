@@ -47,7 +47,7 @@ manager= TaskManager()
 @app.get("/")
 def root():
     return {
-        "service": "ASR API",
+        "service": DOCKER_SERVICE_TITLE,
         "status": "running",
         "endpoints": {
             "transcribe": "POST /transcribe/",

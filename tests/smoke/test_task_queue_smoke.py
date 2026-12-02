@@ -28,9 +28,11 @@ def test_redis_connection():
         assert client.ping() is True
 
 def test_celery_connection():
-    assert celery_app.connection().connected
     assert celery_app.backend is not None
-
+    
+    with celery_app.connection_for_read() as connection:
+        connection.ensure_connection(max_retries=3)
+        assert connection.connected
 
 def test_task_submission_and_execution():
     assert AUDIO_PATH.is_file(), f"Test audio not found: {AUDIO_PATH}"

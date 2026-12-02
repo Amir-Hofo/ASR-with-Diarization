@@ -14,7 +14,7 @@ load_dotenv(BASE_DIR / ".env")
 AUDIO_PATH= BASE_DIR / "tests" / "data" / "salam.m4a"
 API_PORT= int(os.getenv("DOCKER_API_PORT"))
 DOCKER_SERVICE_TITLE= os.getenv("DOCKER_SERVICE_TITLE")
-API_URL= f"http://localhost:{API_PORT}"
+API_URL= f"http://api:{API_PORT}"
 TASK_TIMEOUT= int(os.getenv("TEST_TASK_TIMEOUT", "300"))
 
 
@@ -59,7 +59,7 @@ def test_transcribe_endpoint(submitted_task):
     assert submitted_task
 
 
-def test_result_endpoint():
+def test_result_endpoint(submitted_task):
     task_id= submitted_task
     deadline= time.monotonic() + TASK_TIMEOUT
 
