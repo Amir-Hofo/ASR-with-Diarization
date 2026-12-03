@@ -1,0 +1,15 @@
+```bash
+docker rmi asr-amirhofo-service:0.5.0 && \
+docker build --no-cache -t asr-amirhofo-service:0.5.0 . && \
+docker save -o asr-amirhofo-service.tar.gz asr-amirhofo-service:0.5.0 && \
+scp asr-amirhofo-service.tar.gz .env docker-compose.yml tts-finetune:/home/user1/asr-manualy-amirhofo/ASR-with-Diarization/ && \
+ssh tts-finetune
+```
+
+```bash
+cd ~/asr-manualy-amirhofo/ASR-with-Diarization/ && \
+docker rmi asr-amirhofo-service:0.5.0 && \
+docker load -i asr-amirhofo-service.tar.gz && \
+docker compose down && docker compose up -d && \
+docker compose exec api python -m pytest tests/smoke -v
+```

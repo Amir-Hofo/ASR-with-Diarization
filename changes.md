@@ -1,5 +1,12 @@
 # ASR with Diarization — changelog
 
+## Deploy
+### 2026-12-03 — feat(deploy): add automated Docker deployment script(v0.5.0)
+
+- **Deployment Automation:** Added scripts/deploy.sh to automate the complete deployment workflow, including dependency preparation, Docker image building, exporting, and transferring the image to the remote server.
+- **Deployment Validation & Cleanup:** Added deployment stage tracking, error handling, remote service recreation, smoke test execution, and automatic cleanup of temporary files and image archives.
+
+
 ## Testing
 ### 2026-12-01 — fix(docker): complete smoke test image configuration(v0.4.1)
 
